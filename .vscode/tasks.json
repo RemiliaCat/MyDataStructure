@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "clang++",
+            "args": [
+                "${file}",
+                "-std=c++20",
+                "-g",
+                "-O0",
+                "-fms-extensions",
+                "-I",
+                "include",
+                "-o",
+                "${fileDirname}\\${fileBasenameNoExtension}.exe"
+            ],
+            "problemMatcher": "$gcc",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "run",
+            "type": "shell",
+            "command": "${fileDirname}\\${fileBasenameNoExtension}.exe"
+        },
+        {
+            "label": "build-run",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "build",
+                "run"
+            ]
+        }
+    ]
+}
