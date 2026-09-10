@@ -2,12 +2,21 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug (CodeLLDB)",
+            "name": "C: Debug (CodeLLDB)",
             "type": "lldb",
             "request": "launch",
             "program": "${fileDirname}\\${fileBasenameNoExtension}.exe",
             "cwd": "${fileDirname}",
-            "preLaunchTask": "build",
+            "preLaunchTask": "build-c",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "C++: Debug (CodeLLDB)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${fileDirname}\\${fileBasenameNoExtension}.exe",
+            "cwd": "${fileDirname}",
+            "preLaunchTask": "build-cpp",
             "console": "integratedTerminal"
         }
     ]

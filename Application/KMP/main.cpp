@@ -16,14 +16,39 @@ auto build_next(const std::string &patt) -> std::vector<int> {
             cur_prefix_len++, i++;
             res.push_back(cur_prefix_len);
         } else { // case 2: 不匹配，那么尽可能在前缀中寻找相同的后缀
+            // case 2.1: 一开始即失配
             if (cur_prefix_len == 0) {
                 res.push_back(0);
                 i++;
             } else {
-                // 因为最长的共同前后缀一定是相同的，故只需从前缀中找到当前前后缀字串的最长前后缀
-                // 即假设模式串为ABAB C ABAB B (0012 0 1234 ?), 那么ABAB无法与B构成更长的前后缀
-                // 但左边的ABAB作为一个前后缀，其自身的最长前后缀已经被我们计算了，就是next[3]
-                // 而刚好，我们知道当前patt最长前后缀的长度cur_prefix_len就是ABAB的长度4，4-1即next[3]
+                /*
+                 * case 2.2:
+                 *
+                 * 假设模式串为ABACABAB，已经计算完了除最后一字符的所有Next: 0010123?
+                 * 那么?（即B的Next）的计算过程如下：
+                 * 此时cur_prefix_len=3, patt_index=6
+                 * case1条件不通过，于是进入case2.2
+                 * 即寻找带上当前字符B的次最长前后缀
+                 * 我们可以关注一下ABAC和ABAB，其中的C和B都是要被比较的字符，而ABA都是重复的
+                 * 既然ABA是重复的，那么代表了左边的ABA与右边的ABA等价，也就是他们（ABA）的最长前后缀都是A，长度都是1
+                 * 而我们刚刚得知ABA=ABA，却无法扩展成ABAC=ABAB，那就只能把目光朝着更小的范围上去考虑了
+                 *
+                 * 于是考虑一个问题：
+                 * 更小的范围，范围到底在哪里？
+                 * 答：由于已知了目前能找到的最长前后缀maxK，故更小的答案一定在begin...maxK-1之间，（或者end-maxK...end）
+                 * 比如ABA=ABA是最长的，那么稍微没那么长的便是A=A
+                 * 也就是说我们需要在ABA这个最长前后缀子串中寻找次长前后缀
+                 * 而这一步的实现，便是依靠“逻辑上”将B移至C的位置，让ABA与B进行逻辑检测，看看有没有次长子串能产生
+                 *
+                 * 这一步该如何实现呢，我们该怎么精准定位B对应的那个C的位置信息呢
+                 * 这里又要用到ABA等价特性，右边的ABA的Next刚好存储了最长前后缀ABA的长度信息
+                 * 而长度，当然可以转化为位置信息，ABA长3，3-1=2，刚好是左边ABA的右A下标
+                 * 做完这一步，我们就开始模拟所谓的“将C换成B”，即case2.2的cur_prefix_len=next[2]=1
+                 * 以此进入case1，确信patt[cur_prefix_len] == patt[patt_index(B的下标)]是否成立
+                 * 很明显，前缀是AB，后缀是AB，成立，于是++cur_prefix_len
+                 *
+                 * 实际上，就是允许cur_prefix_len回溯，但绝对不允许patt_index回溯，然后next[next[next[...]-1]-1]无限找次长子串递归罢了
+                 */
                 cur_prefix_len = res[cur_prefix_len - 1];
             }
         }
